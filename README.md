@@ -51,7 +51,7 @@ npm test
 npm run build
 ```
 
-33 tests cover the cite gate, the preview reader, fail-closed path rules, SDK `inferenceSource` values (`on_device` and `in_cloud`), and that the hybrid module imports and calls Firebase AI Logic in source.
+34 tests cover the cite gate, the preview reader, fail-closed path rules, SDK `inferenceSource` values (`on_device` and `in_cloud`), and that the hybrid module imports and calls Firebase AI Logic in source.
 
 ## License
 
