@@ -1,7 +1,7 @@
 import { SAMPLE_PAPER, paperText, parsePaper, NOT_ON_THIS_PAPER } from "./lib/paper.mjs";
 import { previewRead } from "./lib/preview.mjs";
 import { decidePath } from "./lib/path.mjs";
-import { isFirebaseConfigured, PATH, PATH_LABEL } from "./lib/config.mjs";
+import { isFirebaseConfigured, PATH, PATH_LABEL, honestyCopy } from "./lib/config.mjs";
 import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";
 
 const QUESTIONS = [
@@ -11,6 +11,7 @@ const QUESTIONS = [
 
 const els = {
   path: document.getElementById("path"),
+  ticket: document.getElementById("ticket"),
   stubTitle: document.getElementById("stub-title"),
   stubKind: document.getElementById("stub-kind"),
   route: document.getElementById("route"),
@@ -64,6 +65,21 @@ function setPathBadge(path) {
   const label = PATH_LABEL[path] ?? PATH_LABEL.preview;
   els.path.textContent = label;
   els.path.dataset.path = path;
+  if (els.honest) els.honest.textContent = honestyCopy(path);
+}
+
+function setPressedQuestion(question) {
+  const wanted = question.trim();
+  for (const node of els.questions.querySelectorAll(".chip")) {
+    node.setAttribute("aria-pressed", node.dataset.question === wanted ? "true" : "false");
+  }
+}
+
+function revealAnswer() {
+  const target = els.stage.dataset.tone === "idle" ? els.ticket : els.stage;
+  if (typeof target.scrollIntoView === "function") {
+    target.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
 }
 
 function renderPaper() {
@@ -131,6 +147,7 @@ function showAnswer(result, path) {
   markCited(result.cited ?? []);
   showStamp(tone, tone === "refused" ? "Not on this paper" : "On this paper");
   setPathBadge(path);
+  revealAnswer();
 }
 
 function resetStage() {
@@ -138,7 +155,9 @@ function resetStage() {
   els.hero.textContent = "Ask about this paper.";
   els.line.textContent = "Answers are exact lines from the paper in your hand.";
   els.stamp.hidden = true;
+  els.consent.hidden = true;
   clearMarks();
+  setPressedQuestion("");
   setPathBadge(pathDecision().path);
 }
 
@@ -158,17 +177,19 @@ async function detectOnDevice() {
 async function ask(question) {
   const trimmed = question.trim();
   if (!trimmed) return;
+  setPressedQuestion(trimmed);
   const decision = pathDecision();
-  setPathBadge(decision.path);
+  if (!decision.mayCallHybrid) setPathBadge(decision.path);
 
   if (decision.path === PATH.CLOUD_BLOCKED) {
     pendingQuestion = trimmed;
     els.consent.hidden = false;
-    els.stage.dataset.tone = "idle";
+    els.stage.dataset.tone = "refused";
     els.hero.textContent = "Not sent.";
     els.line.textContent = "This device cannot read this here. The paper has not left this browser.";
     showStamp("refused", "Not sent");
     clearMarks();
+    revealAnswer();
     return;
   }
 
@@ -179,6 +200,15 @@ async function ask(question) {
     showAnswer(result, PATH.PREVIEW);
     return;
   }
+
+  els.stage.dataset.tone = "pending";
+  els.hero.textContent = "Reading…";
+  els.line.textContent =
+    decision.mode === "ONLY_ON_DEVICE"
+      ? "Trying this device."
+      : "Sending to the cloud after you pressed Send.";
+  clearMarks();
+  showStamp("", "");
 
   try {
     const hybrid = await import("./hybrid.bundle.js");
@@ -209,6 +239,7 @@ async function ask(question) {
       error instanceof Error ? error.message : "The hybrid call did not run.";
     showStamp("refused", "Not sent");
     clearMarks();
+    revealAnswer();
   }
 }
 
@@ -219,6 +250,8 @@ function renderQuestions() {
     button.type = "button";
     button.className = "chip";
     button.textContent = item.label;
+    button.dataset.question = item.question;
+    button.setAttribute("aria-pressed", "false");
     button.addEventListener("click", () => {
       els.input.value = item.question;
       ask(item.question);
@@ -244,10 +277,11 @@ els.consentNo.addEventListener("click", () => {
   sendPressed = false;
   pendingQuestion = "";
   els.consent.hidden = true;
-  els.stage.dataset.tone = "idle";
+  els.stage.dataset.tone = "refused";
   els.hero.textContent = "Not sent.";
   els.line.textContent = "The paper stayed in this browser.";
   showStamp("refused", "Not sent");
+  setPathBadge(pathDecision().path);
 });
 
 els.togglePaper.addEventListener("click", () => {

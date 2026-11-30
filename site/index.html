@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>On This Paper</title>
     <meta
       name="description"
@@ -17,9 +17,8 @@
         <p class="tag">If it isn't on this paper, the answer is Not on this paper.</p>
       </header>
 
-      <p class="path" id="path" data-path="preview">
-        Preview reader — Firebase Hybrid Inference is not connected
-      </p>
+      <p class="path" id="path" data-path="preview">Preview reader
+Firebase Hybrid Inference is not connected</p>
 
       <section class="ticket-wrap" aria-label="The paper">
         <article class="ticket" id="ticket">
@@ -37,20 +36,6 @@
         </article>
       </section>
 
-      <div class="row questions" id="questions"></div>
-
-      <form class="ask-row" id="ask-form">
-        <label class="sr" for="question">Ask about this paper</label>
-        <input
-          id="question"
-          name="question"
-          type="text"
-          autocomplete="off"
-          placeholder="Ask about this paper"
-        />
-        <button type="submit" class="chip ask">Ask</button>
-      </form>
-
       <section class="stage" id="stage" data-tone="idle" aria-live="polite">
         <p class="hero" id="hero">Ask about this paper.</p>
         <p class="line" id="line">Answers are exact lines from the paper in your hand.</p>
@@ -64,10 +49,26 @@
         </div>
       </div>
 
+      <div class="row questions" id="questions"></div>
+
+      <form class="ask-row" id="ask-form">
+        <label class="sr" for="question">Ask about this paper</label>
+        <input
+          id="question"
+          name="question"
+          type="text"
+          autocomplete="off"
+          enterkeyhint="go"
+          inputmode="text"
+          placeholder="Ask about this paper"
+        />
+        <button type="submit" class="chip ask">Ask</button>
+      </form>
+
       <p class="honest" id="honest">
-        This is a sample ticket, not a live booking. The preview reader only repeats
-        exact lines already on the paper. A real Firebase AI Logic Hybrid Inference
-        call is not connected yet.
+        Sample ticket, not a live booking. The preview reader only repeats exact
+        lines already on the paper. A real Firebase Hybrid Inference call is not
+        connected yet.
       </p>
       <p class="honest">
         <a href="./demo.mp4">Watch the product run</a>

@@ -28,7 +28,7 @@ npm test
 npm run build
 ```
 
-19 tests cover the cite gate, the preview reader, fail-closed path rules, and that the hybrid module imports and calls Firebase AI Logic in source without running a fake call.
+20 tests cover the cite gate, the preview reader, fail-closed path rules, and that the hybrid module imports and calls Firebase AI Logic in source without running a fake call.
 
 ## License
 

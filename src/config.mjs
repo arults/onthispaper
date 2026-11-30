@@ -23,10 +23,23 @@ export const PATH = {
 };
 
 export const PATH_LABEL = {
-  preview: "Preview reader — Firebase Hybrid Inference is not connected",
+  preview: "Preview reader\nFirebase Hybrid Inference is not connected",
   on_device: "Read on this device",
   cloud_blocked: "This device cannot read this here — not sent",
   in_cloud: "Read in the cloud",
-  not_configured: "Preview reader — Firebase Hybrid Inference is not connected",
+  not_configured: "Preview reader\nFirebase Hybrid Inference is not connected",
   app_check_missing: "App Check is not ready — not sent",
 };
+
+export function honestyCopy(path) {
+  if (path === PATH.ON_DEVICE || path === PATH.IN_CLOUD) {
+    return "Sample ticket, not a live booking. Answers are exact lines from the paper in your hand.";
+  }
+  if (path === PATH.CLOUD_BLOCKED) {
+    return "Sample ticket, not a live booking. The paper stays in this browser until you press Send to the cloud.";
+  }
+  if (path === PATH.APP_CHECK_MISSING) {
+    return "Sample ticket, not a live booking. App Check is not ready, so nothing was sent.";
+  }
+  return "Sample ticket, not a live booking. The preview reader only repeats exact lines already on the paper. A real Firebase Hybrid Inference call is not connected yet.";
+}

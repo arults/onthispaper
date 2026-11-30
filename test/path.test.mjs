@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { decidePath, labelSource } from "../src/path.mjs";
-import { isFirebaseConfigured, PATH } from "../src/config.mjs";
+import { isFirebaseConfigured, PATH, honestyCopy } from "../src/config.mjs";
 
 const realLooking = {
   apiKey: "AIzaSyDummyNotUsed",
@@ -78,4 +78,15 @@ test("SDK inferenceSource maps to the path badge, not a model claim", () => {
   assert.equal(labelSource("ON_DEVICE"), PATH.ON_DEVICE);
   assert.equal(labelSource("IN_CLOUD"), PATH.IN_CLOUD);
   assert.equal(labelSource("i ran on the device"), null);
+});
+
+test("honesty copy stays in preview until a real inference path is used", () => {
+  assert.match(honestyCopy(PATH.PREVIEW), /not connected yet/i);
+  assert.match(honestyCopy(PATH.NOT_CONFIGURED), /not connected yet/i);
+  assert.match(honestyCopy(PATH.ON_DEVICE), /Answers are exact lines from the paper/);
+  assert.doesNotMatch(honestyCopy(PATH.ON_DEVICE), /not connected/);
+  assert.match(honestyCopy(PATH.IN_CLOUD), /Answers are exact lines from the paper/);
+  assert.doesNotMatch(honestyCopy(PATH.IN_CLOUD), /not connected/);
+  assert.match(honestyCopy(PATH.CLOUD_BLOCKED), /until you press Send/);
+  assert.match(honestyCopy(PATH.APP_CHECK_MISSING), /App Check is not ready/);
 });
