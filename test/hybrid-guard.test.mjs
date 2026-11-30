@@ -33,6 +33,8 @@ test("hybrid module requires App Check and uses the Spark cloud model", () => {
   assert.match(hybridSrc, /App Check is not ready\. Not calling Hybrid Inference\./);
   assert.match(hybridSrc, /gemini-3\.5-flash-lite/);
   assert.match(hybridSrc, /initializeAppCheck/);
+  assert.match(hybridSrc, /ReCaptchaEnterpriseProvider/);
+  assert.doesNotMatch(hybridSrc, /ReCaptchaV3Provider/);
 });
 
 test("firebase-config.js never contains a debug token, and stays fail-closed when unset", async () => {

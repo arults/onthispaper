@@ -1,7 +1,7 @@
 import { initializeApp } from "firebase/app";
 import {
   initializeAppCheck,
-  ReCaptchaV3Provider,
+  ReCaptchaEnterpriseProvider,
   CustomProvider,
 } from "firebase/app-check";
 import {
@@ -55,7 +55,7 @@ export async function startAppCheck(firebaseApp, { recaptchaSiteKey, debugToken 
   }
   if (recaptchaSiteKey) {
     return initializeAppCheck(firebaseApp, {
-      provider: new ReCaptchaV3Provider(recaptchaSiteKey),
+      provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
       isTokenAutoRefreshEnabled: true,
     });
   }
