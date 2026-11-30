@@ -1,0 +1,7 @@
+node_modules
+tmp-record
+.env
+.env.local
+site/appcheck-debug.local.js
+*.log
+.vercel

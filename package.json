@@ -1,0 +1,17 @@
+{
+  "name": "on-this-paper",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "site": "python3 -m http.server 8792 --directory site --bind 127.0.0.1",
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
