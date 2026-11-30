@@ -43,3 +43,10 @@ export function honestyCopy(path) {
   }
   return "Sample ticket, not a live booking. The preview reader only repeats exact lines already on the paper. A real Firebase Hybrid Inference call is not connected yet.";
 }
+
+export function pathLabel(path, { observed = false } = {}) {
+  if (!observed && (path === PATH.ON_DEVICE || path === PATH.IN_CLOUD)) {
+    return "Firebase Hybrid Inference is ready";
+  }
+  return PATH_LABEL[path] ?? PATH_LABEL.preview;
+}

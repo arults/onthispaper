@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { decidePath, labelSource } from "../src/path.mjs";
-import { isFirebaseConfigured, PATH, honestyCopy } from "../src/config.mjs";
+import { isFirebaseConfigured, PATH, honestyCopy, pathLabel, PATH_LABEL } from "../src/config.mjs";
 
 const realLooking = {
   apiKey: "AIzaSyDummyNotUsed",
@@ -89,4 +89,37 @@ test("honesty copy stays in preview until a real inference path is used", () => 
   assert.doesNotMatch(honestyCopy(PATH.IN_CLOUD), /not connected/);
   assert.match(honestyCopy(PATH.CLOUD_BLOCKED), /until you press Send/);
   assert.match(honestyCopy(PATH.APP_CHECK_MISSING), /App Check is not ready/);
+});
+
+test("example.com and empty strings are not a real Firebase project", () => {
+  assert.equal(
+    isFirebaseConfigured({
+      apiKey: "AIzaSyDummyNotUsed",
+      authDomain: "demo-project.example.com",
+      projectId: "demo-project",
+      appId: "1:123:web:abc",
+    }),
+    false
+  );
+});
+
+test("on-device availability never opens a silent cloud path, even after Send", () => {
+  const decision = decidePath({
+    firebaseConfig: realLooking,
+    appCheckReady: true,
+    onDeviceAvailable: true,
+    sendPressed: true,
+  });
+  assert.equal(decision.path, PATH.ON_DEVICE);
+  assert.equal(decision.mayCallCloud, false);
+  assert.equal(decision.mode, "ONLY_ON_DEVICE");
+});
+
+test("path labels do not claim an inferenceSource before one is observed", () => {
+  assert.match(pathLabel(PATH.PREVIEW), /Firebase Hybrid Inference is not connected/);
+  assert.equal(pathLabel(PATH.ON_DEVICE, { observed: false }), "Firebase Hybrid Inference is ready");
+  assert.equal(pathLabel(PATH.IN_CLOUD, { observed: false }), "Firebase Hybrid Inference is ready");
+  assert.equal(pathLabel(PATH.ON_DEVICE, { observed: true }), PATH_LABEL.on_device);
+  assert.equal(pathLabel(PATH.IN_CLOUD, { observed: true }), PATH_LABEL.in_cloud);
+  assert.equal(honestyCopy(undefined), honestyCopy(PATH.PREVIEW));
 });

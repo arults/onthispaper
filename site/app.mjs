@@ -1,7 +1,7 @@
 import { SAMPLE_PAPER, paperText, parsePaper, NOT_ON_THIS_PAPER } from "./lib/paper.mjs";
 import { previewRead } from "./lib/preview.mjs";
 import { decidePath } from "./lib/path.mjs";
-import { isFirebaseConfigured, PATH, PATH_LABEL, honestyCopy } from "./lib/config.mjs";
+import { isFirebaseConfigured, PATH, honestyCopy, pathLabel } from "./lib/config.mjs";
 import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";
 
 const QUESTIONS = [
@@ -61,8 +61,8 @@ function pathDecision() {
   });
 }
 
-function setPathBadge(path) {
-  const label = PATH_LABEL[path] ?? PATH_LABEL.preview;
+function setPathBadge(path, { observed = false } = {}) {
+  const label = pathLabel(path, { observed });
   els.path.textContent = label;
   els.path.dataset.path = path;
   if (els.honest) els.honest.textContent = honestyCopy(path);
@@ -146,7 +146,7 @@ function showAnswer(result, path) {
           : "From this paper.";
   markCited(result.cited ?? []);
   showStamp(tone, tone === "refused" ? "Not on this paper" : "On this paper");
-  setPathBadge(path);
+  setPathBadge(path, { observed: true });
   revealAnswer();
 }
 

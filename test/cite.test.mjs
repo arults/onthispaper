@@ -35,3 +35,28 @@ test("a mixed answer that invents a line is refused in full", () => {
   assert.equal(result.answer, NOT_ON_THIS_PAPER);
   assert.equal(result.reason, "refused_off_paper");
 });
+
+test("a model that only says Not on this paper is accepted as not on this paper", () => {
+  const result = citeFromModel([NOT_ON_THIS_PAPER], SAMPLE_PAPER);
+  assert.equal(result.ok, true);
+  assert.equal(result.answer, NOT_ON_THIS_PAPER);
+  assert.deepEqual(result.cited, []);
+  assert.equal(result.reason, "not_on_this_paper");
+});
+
+test("two exact paper lines may be cited together", () => {
+  const result = citeFromModel(
+    ["Bags must stay under 7 kg.", "Return is not included."],
+    SAMPLE_PAPER
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.answer, "Bags must stay under 7 kg. Return is not included.");
+  assert.deepEqual(result.cited, ["Bags must stay under 7 kg.", "Return is not included."]);
+});
+
+test("a close paraphrase with a made-up time is refused", () => {
+  const result = citeFromModel(["Boarding closes at 9:00."], SAMPLE_PAPER);
+  assert.equal(result.ok, false);
+  assert.equal(result.answer, NOT_ON_THIS_PAPER);
+  assert.equal(result.reason, "refused_off_paper");
+});
