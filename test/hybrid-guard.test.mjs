@@ -72,3 +72,14 @@ test("app only claims a source from the SDK field and surfaces the exact token",
   assert.match(hybridSrc, /result\?\.response\?\.inferenceSource/);
   assert.match(hybridSrc, /GoogleAIBackend/);
 });
+
+test("hosted first-paint HTML does not claim Hybrid Inference is not connected", () => {
+  const html = readFileSync(join(here, "../site/index.html"), "utf8");
+  assert.doesNotMatch(html, /Firebase Hybrid Inference is not connected/);
+  assert.doesNotMatch(html, /A real Firebase Hybrid Inference call is not connected yet/);
+  assert.match(html, /This device cannot read this here — not sent/);
+  assert.match(html, /The paper stays in this browser until/);
+  assert.match(html, /you press Send to the cloud/);
+  assert.match(html, /data-path="cloud_blocked"/);
+  assert.match(html, /Sample ticket, not a live booking/);
+});
