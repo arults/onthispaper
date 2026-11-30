@@ -8,6 +8,8 @@
       name="description"
       content="If it isn't on this paper, the answer is Not on this paper."
     />
+    <link rel="preload" href="./fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -17,53 +19,58 @@
         <p class="tag">If it isn't on this paper, the answer is Not on this paper.</p>
       </header>
 
-      <p class="path" id="path" data-path="cloud_blocked">This device cannot read this here — not sent</p>
+      <div class="workspace">
+        <section class="ticket-wrap" aria-label="The paper">
+          <article class="ticket" id="ticket">
+            <div class="stub">
+              <p class="stub-name" id="stub-title">Harbour Ferry</p>
+              <p class="stub-kicker">Harbour</p>
+              <p class="stub-kind" id="stub-kind">Open ticket</p>
+            </div>
+            <div class="sheet">
+              <p class="route" id="route">Pier 4 to North Shore</p>
+              <p class="valid" id="valid">Valid Tuesday 1 December</p>
+              <div class="body" id="body"></div>
+              <p class="stamp" id="stamp" hidden></p>
+            </div>
+          </article>
+        </section>
 
-      <section class="ticket-wrap" aria-label="The paper">
-        <article class="ticket" id="ticket">
-          <div class="stub">
-            <p class="stub-kicker">Harbour</p>
-            <p class="stub-name" id="stub-title">Harbour Ferry</p>
-            <p class="stub-kind" id="stub-kind">Open ticket</p>
+        <div class="reading">
+          <p class="path" id="path" data-path="cloud_blocked">This device cannot read this here — not sent</p>
+
+          <section class="stage" id="stage" data-tone="idle" aria-live="polite">
+            <p class="hero" id="hero">Ask about this paper.</p>
+            <p class="line" id="line">Answers are exact lines from the paper in your hand.</p>
+          </section>
+
+          <div class="consent" id="consent" hidden>
+            <p id="consent-text">This device cannot read this here. Send the paper to the cloud?</p>
+            <div class="row">
+              <button type="button" class="chip solid" id="consent-yes">Send to the cloud</button>
+              <button type="button" class="text" id="consent-no">Don't send</button>
+            </div>
           </div>
-          <div class="sheet">
-            <p class="route" id="route">Pier 4 to North Shore</p>
-            <p class="valid" id="valid">Valid Tuesday 1 December</p>
-            <div class="body" id="body"></div>
-            <p class="stamp" id="stamp" hidden></p>
-          </div>
-        </article>
-      </section>
 
-      <section class="stage" id="stage" data-tone="idle" aria-live="polite">
-        <p class="hero" id="hero">Ask about this paper.</p>
-        <p class="line" id="line">Answers are exact lines from the paper in your hand.</p>
-      </section>
+          <div class="row questions" id="questions"></div>
 
-      <div class="consent" id="consent" hidden>
-        <p id="consent-text">This device cannot read this here. Send the paper to the cloud?</p>
-        <div class="row">
-          <button type="button" class="chip solid" id="consent-yes">Send to the cloud</button>
-          <button type="button" class="text" id="consent-no">Don't send</button>
+          <form class="ask-row" id="ask-form">
+            <label class="sr" for="question">Ask about this paper</label>
+            <input
+              id="question"
+              name="question"
+              type="text"
+              autocomplete="off"
+              enterkeyhint="go"
+              inputmode="text"
+              placeholder="Ask about this paper"
+            />
+            <button type="submit" class="chip ask">Ask</button>
+          </form>
         </div>
       </div>
 
-      <div class="row questions" id="questions"></div>
-
-      <form class="ask-row" id="ask-form">
-        <label class="sr" for="question">Ask about this paper</label>
-        <input
-          id="question"
-          name="question"
-          type="text"
-          autocomplete="off"
-          enterkeyhint="go"
-          inputmode="text"
-          placeholder="Ask about this paper"
-        />
-        <button type="submit" class="chip ask">Ask</button>
-      </form>
-
+      <footer class="notes">
       <p class="honest" id="honest">
         Sample ticket, not a live booking. The paper stays in this browser until
         you press Send to the cloud.
@@ -82,6 +89,7 @@
           <button type="button" class="text" id="reset-paper">Back to the sample</button>
         </div>
       </form>
+      </footer>
     </main>
     <script type="module" src="./app.mjs"></script>
   </body>
