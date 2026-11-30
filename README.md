@@ -8,7 +8,7 @@ When a real Firebase project is connected, the read uses [Firebase AI Logic](htt
 
 ## Public site
 
-- Preview: _not deployed yet_
+- Preview: https://onthispaper.vercel.app/
 - This is a sample Harbour Ferry ticket, not a live booking.
 
 ## Honesty about this slice
