@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { decidePath, labelSource } from "../src/path.mjs";
+import { decidePath, labelSource, normalizeInferenceSource, observedInference, inferenceSourceQuote } from "../src/path.mjs";
 import { isFirebaseConfigured, PATH, honestyCopy, pathLabel, PATH_LABEL } from "../src/config.mjs";
 
 const realLooking = {
@@ -75,9 +75,26 @@ test("cloud fallback is blocked until a person presses Send", () => {
 });
 
 test("SDK inferenceSource maps to the path badge, not a model claim", () => {
+  // Live Firebase JS SDK values are lowercase. Uppercase forms are accepted too.
+  assert.equal(labelSource("on_device"), PATH.ON_DEVICE);
+  assert.equal(labelSource("in_cloud"), PATH.IN_CLOUD);
   assert.equal(labelSource("ON_DEVICE"), PATH.ON_DEVICE);
   assert.equal(labelSource("IN_CLOUD"), PATH.IN_CLOUD);
   assert.equal(labelSource("i ran on the device"), null);
+  assert.equal(labelSource(undefined), null);
+  assert.equal(labelSource(null), null);
+  assert.equal(normalizeInferenceSource("in_cloud").token, "in_cloud");
+  assert.equal(normalizeInferenceSource("IN_CLOUD").token, "IN_CLOUD");
+  assert.equal(normalizeInferenceSource("on_device").path, PATH.ON_DEVICE);
+  assert.equal(observedInference("in_cloud").observed, true);
+  assert.equal(observedInference("in_cloud").token, "in_cloud");
+  assert.equal(observedInference("IN_CLOUD").token, "IN_CLOUD");
+  assert.equal(observedInference(undefined).observed, false);
+  assert.equal(observedInference("ON_DEVICE").path, PATH.ON_DEVICE);
+  assert.equal(observedInference("not a source").observed, false);
+  assert.equal(observedInference("not a source").path, null);
+  assert.equal(inferenceSourceQuote("in_cloud"), "Firebase Hybrid Inference source: in_cloud");
+  assert.equal(inferenceSourceQuote("on_device"), "Firebase Hybrid Inference source: on_device");
 });
 
 test("honesty copy stays in preview until a real inference path is used", () => {
@@ -121,5 +138,8 @@ test("path labels do not claim an inferenceSource before one is observed", () =>
   assert.equal(pathLabel(PATH.IN_CLOUD, { observed: false }), "Firebase Hybrid Inference is ready");
   assert.equal(pathLabel(PATH.ON_DEVICE, { observed: true }), PATH_LABEL.on_device);
   assert.equal(pathLabel(PATH.IN_CLOUD, { observed: true }), PATH_LABEL.in_cloud);
+  assert.equal(pathLabel(PATH.SOURCE_MISSING), "The call returned without an inferenceSource");
+  assert.match(honestyCopy(PATH.SOURCE_MISSING), /without an inferenceSource/);
+  assert.doesNotMatch(honestyCopy(PATH.SOURCE_MISSING), /Read in the cloud|Read on this device/);
   assert.equal(honestyCopy(undefined), honestyCopy(PATH.PREVIEW));
 });

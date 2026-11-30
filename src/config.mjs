@@ -20,6 +20,7 @@ export const PATH = {
   IN_CLOUD: "in_cloud",
   NOT_CONFIGURED: "not_configured",
   APP_CHECK_MISSING: "app_check_missing",
+  SOURCE_MISSING: "source_missing",
 };
 
 export const PATH_LABEL = {
@@ -29,11 +30,15 @@ export const PATH_LABEL = {
   in_cloud: "Read in the cloud",
   not_configured: "Preview reader\nFirebase Hybrid Inference is not connected",
   app_check_missing: "App Check is not ready — not sent",
+  source_missing: "The call returned without an inferenceSource",
 };
 
 export function honestyCopy(path) {
   if (path === PATH.ON_DEVICE || path === PATH.IN_CLOUD) {
     return "Sample ticket, not a live booking. Answers are exact lines from the paper in your hand.";
+  }
+  if (path === PATH.SOURCE_MISSING) {
+    return "Sample ticket, not a live booking. Answers are exact lines from the paper in your hand. The call returned without an inferenceSource.";
   }
   if (path === PATH.CLOUD_BLOCKED) {
     return "Sample ticket, not a live booking. The paper stays in this browser until you press Send to the cloud.";

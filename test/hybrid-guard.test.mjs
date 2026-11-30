@@ -57,3 +57,18 @@ test("firebase-config.js never contains a debug token, and stays fail-closed whe
     assert.doesNotMatch(recaptchaSiteKey, /YOUR_|TODO|CHANGEME|placeholder|replace-me/i);
   }
 });
+
+test("app only claims a source from the SDK field and surfaces the exact token", () => {
+  const appSrc = readFileSync(join(here, "../site/app.mjs"), "utf8");
+  const pathSrc = readFileSync(join(here, "../src/path.mjs"), "utf8");
+  assert.doesNotMatch(appSrc, /result\.inferenceSource === "ON_DEVICE"/);
+  assert.doesNotMatch(appSrc, /result\.inferenceSource === "IN_CLOUD"/);
+  assert.match(appSrc, /observedInference/);
+  assert.match(appSrc, /dataset\.inferenceSource/);
+  assert.match(appSrc, /inferenceSourceQuote/);
+  assert.match(appSrc, /PATH\.SOURCE_MISSING/);
+  assert.match(pathSrc, /on_device/);
+  assert.match(pathSrc, /in_cloud/);
+  assert.match(hybridSrc, /result\?\.response\?\.inferenceSource/);
+  assert.match(hybridSrc, /GoogleAIBackend/);
+});

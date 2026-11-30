@@ -90,7 +90,8 @@ h1 {
 .path[data-path="on_device"] { color: var(--good); }
 .path[data-path="in_cloud"] { color: var(--gold); }
 .path[data-path="cloud_blocked"],
-.path[data-path="app_check_missing"] { color: var(--mixed); }
+.path[data-path="app_check_missing"],
+.path[data-path="source_missing"] { color: var(--mixed); }
 
 .ticket-wrap {
   width: 100%;

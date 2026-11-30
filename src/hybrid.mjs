@@ -108,6 +108,9 @@ export async function readWithHybrid({
   }
 
   const result = await model.generateContent(promptFor(paper, question));
+  // Return the exact SDK field. Official values are InferenceSource.ON_DEVICE
+  // ("on_device") and InferenceSource.IN_CLOUD ("in_cloud"), attached
+  // client-side on the enhanced response, not in the REST body.
   const inferenceSource = result?.response?.inferenceSource ?? null;
   const text = result?.response?.text?.() ?? "";
   let lines = [];

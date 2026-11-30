@@ -1,6 +1,6 @@
 import { SAMPLE_PAPER, paperText, parsePaper, NOT_ON_THIS_PAPER } from "./lib/paper.mjs";
 import { previewRead } from "./lib/preview.mjs";
-import { decidePath } from "./lib/path.mjs";
+import { decidePath, observedInference, inferenceSourceQuote } from "./lib/path.mjs";
 import { isFirebaseConfigured, PATH, honestyCopy, pathLabel } from "./lib/config.mjs";
 import { firebaseConfig, recaptchaSiteKey } from "./firebase-config.js";
 
@@ -61,10 +61,19 @@ function pathDecision() {
   });
 }
 
-function setPathBadge(path, { observed = false } = {}) {
-  const label = pathLabel(path, { observed });
-  els.path.textContent = label;
+function setPathBadge(path, { observed = false, inferenceSource = null } = {}) {
+  const seen = observedInference(inferenceSource);
+  const reallyObserved = Boolean(observed && seen.observed);
+  const label = pathLabel(path, { observed: reallyObserved });
+  els.path.textContent = reallyObserved
+    ? `${label}\n${inferenceSourceQuote(seen.token)}`
+    : label;
   els.path.dataset.path = path;
+  if (reallyObserved) {
+    els.path.dataset.inferenceSource = seen.token;
+  } else if (els.path.dataset.inferenceSource !== undefined) {
+    delete els.path.dataset.inferenceSource;
+  }
   if (els.honest) els.honest.textContent = honestyCopy(path);
 }
 
@@ -129,7 +138,8 @@ function showStamp(tone, text) {
   els.stamp.textContent = text;
 }
 
-function showAnswer(result, path) {
+function showAnswer(result, path, { inferenceSource = null } = {}) {
+  const seen = observedInference(inferenceSource);
   const tone =
     result.answer === NOT_ON_THIS_PAPER || result.reason === "refused_off_paper"
       ? "refused"
@@ -139,14 +149,16 @@ function showAnswer(result, path) {
   els.line.textContent =
     result.source === "preview"
       ? "Preview reader — not a Firebase Hybrid Inference call."
-      : path === PATH.ON_DEVICE
+      : seen.observed && path === PATH.ON_DEVICE
         ? "Read on this device."
-        : path === PATH.IN_CLOUD
+        : seen.observed && path === PATH.IN_CLOUD
           ? "Read in the cloud."
-          : "From this paper.";
+          : path === PATH.SOURCE_MISSING
+            ? "The call returned without an inferenceSource."
+            : "From this paper.";
   markCited(result.cited ?? []);
   showStamp(tone, tone === "refused" ? "Not on this paper" : "On this paper");
-  setPathBadge(path, { observed: true });
+  setPathBadge(path, { observed: seen.observed, inferenceSource: seen.token });
   revealAnswer();
 }
 
@@ -224,14 +236,16 @@ async function ask(question) {
       question: trimmed,
       mode: decision.mode,
     });
-    const path =
-      result.inferenceSource === "ON_DEVICE"
-        ? PATH.ON_DEVICE
-        : result.inferenceSource === "IN_CLOUD"
-          ? PATH.IN_CLOUD
-          : decision.path;
-    result.source = path;
-    showAnswer(result, path);
+    const seen = observedInference(result.inferenceSource);
+    if (seen.observed) {
+      result.source = seen.path;
+      showAnswer(result, seen.path, { inferenceSource: seen.token });
+    } else {
+      // A successful call is not official evidence without the SDK field.
+      // Do not fall back to decision.path and claim a source.
+      result.source = "hybrid_unlabeled";
+      showAnswer(result, PATH.SOURCE_MISSING);
+    }
   } catch (error) {
     els.stage.dataset.tone = "refused";
     els.hero.textContent = "Not sent.";
@@ -239,6 +253,7 @@ async function ask(question) {
       error instanceof Error ? error.message : "The hybrid call did not run.";
     showStamp("refused", "Not sent");
     clearMarks();
+    setPathBadge(pathDecision().path);
     revealAnswer();
   }
 }
