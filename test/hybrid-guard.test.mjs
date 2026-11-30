@@ -35,13 +35,23 @@ test("hybrid module requires App Check and uses the Spark cloud model", () => {
   assert.match(hybridSrc, /initializeAppCheck/);
 });
 
-test("the hosted firebase config is still unset and contains no secrets", async () => {
-  const { firebaseConfig, recaptchaSiteKey } = await import("../site/firebase-config.js");
-  assert.equal(firebaseConfig, null);
-  assert.equal(recaptchaSiteKey, null);
+test("firebase-config.js never contains a debug token, and stays fail-closed when unset", async () => {
+  const { isFirebaseConfigured } = await import("../src/config.mjs");
   const raw = readFileSync(join(here, "../site/firebase-config.js"), "utf8");
-  assert.doesNotMatch(raw, /AIza/);
   assert.doesNotMatch(raw, /__APPCHECK_DEBUG_TOKEN__/);
-  assert.match(raw, /export const firebaseConfig = null/);
-  assert.match(raw, /export const recaptchaSiteKey = null/);
+  const { firebaseConfig, recaptchaSiteKey } = await import("../site/firebase-config.js");
+  if (firebaseConfig == null && recaptchaSiteKey == null) {
+    assert.match(raw, /export const firebaseConfig = null/);
+    assert.match(raw, /export const recaptchaSiteKey = null/);
+    assert.doesNotMatch(raw, /AIza/);
+    return;
+  }
+  // A real pasted Spark web config must look complete, not like a placeholder.
+  // Public client fields may be present; an App Check debug token must not be.
+  assert.equal(isFirebaseConfigured(firebaseConfig), true);
+  if (recaptchaSiteKey != null) {
+    assert.equal(typeof recaptchaSiteKey, "string");
+    assert.ok(recaptchaSiteKey.trim().length > 0);
+    assert.doesNotMatch(recaptchaSiteKey, /YOUR_|TODO|CHANGEME|placeholder|replace-me/i);
+  }
 });
